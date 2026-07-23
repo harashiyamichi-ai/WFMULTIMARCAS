@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo | WF Multimarcas</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-black: #08080a;
+            --bg-card: #12141c;
+            --blue-accent: #3b82f6;
+            --white: #ffffff;
+            --gray-text: #94a3b8;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--white);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Tela de Login */
+        #login-screen {
+            text-align: center;
+        }
+
+        #login-screen h2 {
+            margin-bottom: 20px;
+        }
+
+        /* Painel protegido (inicialmente oculto) */
+        #admin-panel {
+            display: none;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #1a1d29;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--white);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus {
+            border-color: var(--blue-accent);
+        }
+
+        .btn {
+            background-color: var(--blue-accent);
+            color: var(--white);
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            margin-top: 10px;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--gray-text);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            color: var(--white);
+        }
+
+        #msg-status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Tela de Autenticação por Senha -->
+        <div id="login-screen">
+            <h2><i class="fas fa-lock"></i> Área Restrita</h2>
+            <div class="form-group">
+                <label>Digite a Senha do Admin:</label>
+                <input type="password" id="adminPassword" placeholder="Senha secreta">
+            </div>
+            <button class="btn" onclick="fazerLogin()">Entrar</button>
+            <p id="login-error" style="color: #ef4444; margin-top: 10px; font-size: 0.85rem;"></p>
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Voltar para a Loja</a>
+        </div>
+
+        <!-- Painel de Cadastro (Só aparece após a senha correta) -->
+        <div id="admin-panel">
+            <h2>Cadastrar Nova Roupa</h2>
+            
+            <div class="form-group">
+                <label>Nome do Produto:</label>
+                <input type="text" id="nome" placeholder="Ex: Camiseta Oversized Tech">
+            </div>
+
+            <div class="form-group">
+                <label>Preço:</label>
+                <input type="text" id="preco" placeholder="Ex: R$ 149,90">
+            </div>
+
+            <div class="form-group">
+                <label>Caminho/URL da Imagem 1 (Cor 1):</label>
+                <input type="text" id="img1" placeholder="Ex: img/item1-1.jpg">
+            </div>
+
+            <div class="form-group">
+                <label>Caminho/URL da Imagem 2 (Cor 2):</label>
+                <input type="text" id="img2" placeholder="Ex: img/item1-2.jpg">
+            </div>
+
+            <div class="form-group">
+                <label>Tamanhos (separados por vírgula):</label>
+                <input type="text" id="tamanhos" value="P, M, G, GG">
+            </div>
+
+            <div class="form-group">
+                <label>Cores (2 opções separadas por vírgula):</label>
+                <input type="text" id="cores" placeholder="Ex: Preto, Branco">
+            </div>
+
+            <button class="btn" onclick="cadastrarProduto()">Cadastrar na Vitrine</button>
+            <button class="btn btn-danger" onclick="fazerLogout()">Sair do Painel</button>
+            
+            <p id="msg-status"></p>
+            <a href="index.html" class="back-link" target="_blank"><i class="fas fa-store"></i> Ver Site Atualizado</a>
+        </div>
+    </div>
+
+    <!-- Script do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ⚠️ INSIRA SUAS CREDENCIAIS DO SUPABASE AQUI ⚠️
+        const SUPABASE_URL = 'SUA_URL_DO_PROJETO_AQUI';
+        const SUPABASE_ANON_KEY = 'SUA_CHAVE_ANON_PUBLICA_AQUI';
+
+        const { createClient } = supabase;
+        const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Defina a senha do dono da loja aqui
+        const SENHA_MESTRE = "wf123456"; 
+
+        // Checar se já estava logado na sessão atual do navegador
+        if (sessionStorage.getItem("wf_admin_logado") === "true") {
+            liberarPainel();
+        }
+
+        function fazerLogin() {
+            const digitada = document.getElementById('adminPassword').value;
+            const erro = document.getElementById('login-error');
+
+            if (digitada === SENHA_MESTRE) {
+                sessionStorage.setItem("wf_admin_logado", "true");
+                liberarPainel();
+            } else {
+                erro.textContent = "Senha incorreta! Tente novamente.";
+            }
+        }
+
+        function liberarPainel() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-panel').style.display = 'block';
+        }
+
+        function fazerLogout() {
+            sessionStorage.removeItem("wf_admin_logado");
+            location.reload();
+        }
+
+        // Função de cadastro no Supabase
+        async function cadastrarProduto() {
+            const nome = document.getElementById('nome').value;
+            const preco = document.getElementById('preco').value;
+            const img1 = document.getElementById('img1').value;
+            const img2 = document.getElementById('img2').value;
+            const tamanhos = document.getElementById('tamanhos').value;
+            const cores = document.getElementById('cores').value;
+            const msg = document.getElementById('msg-status');
+
+            if (!nome || !preco || !img1) {
+                msg.style.color = '#ef4444';
+                msg.textContent = 'Preencha pelo menos o Nome, Preço e a Imagem 1!';
+                return;
+            }
+
+            msg.style.color = '#94a3b8';
+            msg.textContent = 'Cadastrando produto...';
+
+            const { data, error } = await _supabase
+                .from('produtos')
+                .insert([
+                    { nome: nome, preco: preco, img1: img1, img2: img2, tamanhos: tamanhos, cores: cores }
+                ]);
+
+            if (error) {
+                msg.style.color = '#ef4444';
+                msg.textContent = 'Erro ao cadastrar: ' + error.message;
+            } else {
+                msg.style.color = '#22c55e';
+                msg.textContent = 'Produto cadastrado com sucesso!';
+                
+                // Limpar campos
+                document.getElementById('nome').value = '';
+                document.getElementById('preco').value = '';
+                document.getElementById('img1').value = '';
+                document.getElementById('img2').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
